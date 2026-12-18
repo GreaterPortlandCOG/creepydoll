@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Creepy Doll</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="stylesheet" href="assets/css/all.css" />
+    <style>
+      /* Love Ya Like A Sister, narrowed, with woodcut gouges added. Open Font License, see assets/fonts/OFL.txt */
+      @font-face {
+        font-family: "Creepy Doll Witch";
+        src: url("assets/fonts/creepy-doll-witch.woff2") format("woff2");
+        font-display: swap;
+      }
+      :root {
+        color-scheme: light;
+        --ink: #111;
+        --gut: max(4vw, 18px);
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        background: #fff;
+        color: var(--ink);
+        font:
+          21px/1.4 "Creepy Doll Witch",
+          "Love Ya Like A Sister",
+          Georgia,
+          serif;
+        overflow-x: clip;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+      }
+      h1,
+      h2,
+      p,
+      figure,
+      blockquote {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font-weight: 400;
+        line-height: 1;
+      }
+      h2 {
+        font-size: clamp(36px, 4vw, 56px);
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        border: 0;
+        cursor: pointer;
+      }
+      :focus-visible {
+        outline: 2px solid var(--ink);
+        outline-offset: 3px;
+      }
+
+      /* The doll is the mouse pointer. The top of her head is the tip. */
+      #cursor {
+        position: fixed;
+        left: 0;
+        top: 0;
+        z-index: 9;
+        width: 33px;
+        height: 60px;
+        max-width: none;
+        margin: -3px 0 0 -16px;
+        pointer-events: none;
+        display: none;
+      }
+      .doll-cursor #cursor {
+        display: block;
+      }
+      .doll-cursor,
+      .doll-cursor * {
+        cursor: none !important;
+      }
+
+      /* Menu, as on the original site */
+      .open {
+        position: fixed;
+        top: 0;
+        right: 0;
+        z-index: 5;
+        width: 64px;
+        height: 64px;
+        background: #fff;
+        color: #757575;
+        font-size: 28px;
+      }
+      .open:hover {
+        color: #000;
+      }
+      #menu {
+        position: fixed;
+        inset: 0 0 0 auto;
+        z-index: 6;
+        width: 60%;
+        display: none;
+        padding-top: 150px;
+        background: #000;
+        text-align: center;
+        font-size: clamp(26px, 3vw, 38px);
+      }
+      #menu.on {
+        display: block;
+      }
+      #menu a {
+        display: block;
+        padding: 8px;
+        color: #a5a5a5;
+        text-decoration: none;
+      }
+      #menu a:hover {
+        color: #fff;
+      }
+      #menu button {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 72px;
+        height: 72px;
+        background: none;
+        color: #fff;
+        font-size: 40px;
+      }
+      #menu :focus-visible {
+        outline-color: #fff;
+        outline-offset: -3px;
+      }
+
+      /* Hero */
+      .hero {
+        display: grid;
+        grid-template-columns: 2fr 3fr;
+        height: 100vh;
+        height: 100svh;
+        min-height: 480px;
+      }
+      .hero-text {
+        align-self: end;
+        padding: 0 var(--gut) 40px;
+      }
+      h1 {
+        font-size: clamp(46px, 5.4vw, 92px);
+        white-space: nowrap;
+      }
+      .hero-text p {
+        margin: 12px 0 24px;
+      }
+      .btn {
+        min-height: 44px;
+        padding: 0 18px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 19px;
+      }
+      .btn:hover {
+        background: #555;
+      }
+      .hero-photo {
+        margin-right: 64px;
+        overflow: hidden;
+      }
+      .hero-photo img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* Floor plan */
+      #where {
+        display: grid;
+        grid-template-columns: 1fr minmax(0, 780px);
+        gap: 24px var(--gut);
+        align-items: center;
+        padding: clamp(56px, 7vw, 104px) var(--gut);
+      }
+      .hint {
+        margin: 8px 0 12px;
+        color: #6b6b6b;
+      }
+      #clear {
+        min-height: 44px;
+        padding: 0;
+        background: none;
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      #clear:hover {
+        text-decoration-thickness: 2px;
+      }
+      #clear[hidden] {
+        display: block;
+        visibility: hidden;
+      }
+      #plan {
+        display: block;
+        width: 100%;
+        overflow: visible;
+        cursor: pointer;
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #plan:focus-visible {
+        outline-offset: 10px;
+      }
+      #plan polygon {
+        fill: transparent;
+      }
+      #plan polygon.grey {
+        fill: #dcdcdc;
+      }
+      #plan text {
+        text-anchor: middle;
+        dominant-baseline: central;
+        fill: var(--ink);
+      }
+      #plan .out {
+        animation: out 0.6s steps(1);
+      }
+      @keyframes out {
+        0%,
+        35%,
+        70% {
+          fill: #111;
+        }
+        20%,
+        55%,
+        100% {
+          fill: transparent;
+        }
+      }
+      #plan .stamp {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: stamp 0.16s ease-in;
+      }
+      @keyframes stamp {
+        from {
+          scale: 1.5;
+          opacity: 0.3;
+        }
+      }
+
+      /* Sightings: edge to edge */
+      #sightings h2,
+      #testimonials h2 {
+        padding: 0 var(--gut) 24px;
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 8px;
+      }
+      .row img {
+        flex: var(--r) 1 0;
+        aspect-ratio: var(--r);
+        object-fit: cover;
+      }
+
+      /* Testimonials */
+      #testimonials {
+        margin-top: -8px;
+        background: #000;
+        color: #fff;
+        padding: clamp(48px, 7vw, 104px) 0;
+      }
+      #testimonials figure {
+        display: grid;
+        grid-template-columns: 1fr 3fr;
+        align-items: center;
+        gap: var(--gut);
+        margin: 0 var(--gut);
+        padding: 18px 0;
+        border-top: 1px solid #555;
+      }
+      #testimonials img {
+        width: 84px;
+        height: 108px;
+        object-fit: cover;
+        border-radius: 50%;
+        filter: grayscale(1);
+      }
+      blockquote {
+        font-size: clamp(23px, 2.7vw, 38px);
+        line-height: 1.2;
+        text-wrap: balance;
+      }
+
+      /* Credit */
+      #credit {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 24px;
+        padding: clamp(56px, 7vw, 104px) var(--gut) 0;
+        overflow: hidden;
+      }
+      #credit div {
+        padding-bottom: clamp(48px, 6vw, 88px);
+      }
+      #credit h2 {
+        font-size: 21px;
+        line-height: 1.4;
+      }
+      #credit .name {
+        margin: 4px 0 12px;
+        font-size: clamp(34px, 3.6vw, 52px);
+        line-height: 1.1;
+      }
+      #credit img {
+        flex: none;
+        width: clamp(84px, 13vw, 190px);
+        margin-bottom: -2vw;
+      }
+
+      @media (max-width: 800px) {
+        .hero {
+          grid-template-columns: 1fr;
+          grid-template-rows: minmax(0, 1fr) auto;
+        }
+        .hero-photo {
+          grid-row: 1;
+          margin: 0;
+        }
+        .hero-text {
+          padding-block: 20px 28px;
+        }
+        .hero-text p {
+          margin: 4px 0 16px;
+        }
+        #where {
+          grid-template-columns: 1fr;
+        }
+      }
+      @media (max-width: 600px) {
+        .wall {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 8px;
+          margin-bottom: 8px;
+        }
+        .row {
+          display: contents;
+        }
+        .row img {
+          width: 100%;
+          aspect-ratio: 3 / 4;
+        }
+        .row .wide {
+          grid-column: span 2;
+          aspect-ratio: var(--r);
+        }
+        #testimonials figure {
+          grid-template-columns: 72px 1fr;
+        }
+        #testimonials img {
+          width: 72px;
+          height: 94px;
+        }
+      }
+      @media (max-aspect-ratio: 1/1) {
+        #plan {
+          width: auto;
+          height: min(62vh, 620px);
+          margin: auto;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        #plan .out,
+        #plan .stamp {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <button class="open" id="open" aria-label="Open menu">
+      <i class="fa fa-bars"></i>
+    </button>
+    <nav id="menu">
+      <button id="close" aria-label="Close menu">
+        <i class="fa fa-remove"></i>
+      </button>
+      <a href="#home">Home</a>
+      <a href="#where">Floor plan</a>
+      <a href="#sightings">Sightings</a>
+      <a href="#testimonials">Testimonials</a>
+      <a href="#credit">Credit</a>
+    </nav>
+
+    <header class="hero" id="home">
+      <div class="hero-text">
+        <h1>Creepy Doll</h1>
+        <p>The doll haunts us.</p>
+        <button class="btn" id="random">Creepy Doll</button>
+      </div>
+      <div class="hero-photo">
+        <img
+          id="d"
+          src="images/web/0.webp"
+          alt="The doll"
+          style="object-position: 50% 60%"
+        />
+      </div>
+    </header>
+
+    <main>
+      <section id="where">
+        <div>
+          <h2>Where is the doll?</h2>
+          <p class="hint">Click the floor plan.</p>
+          <button id="clear" hidden>Start over</button>
+        </div>
+        <svg
+          id="plan"
+          tabindex="0"
+          role="application"
+          aria-label="Floor plan. Click to stamp the doll on it, or press Enter to stamp a random room."
+        ></svg>
+      </section>
+
+      <section id="sightings">
+        <h2>Sightings</h2>
+        <div class="wall">
+          <div class="row">
+            <img
+              class="wide"
+              style="--r: 1.78"
+              src="images/web/1.webp"
+              alt="The doll peering out from under a computer monitor"
+            />
+            <img
+              style="--r: 0.75"
+              src="images/web/8.webp"
+              alt="A doll in a crocheted dress lying in an open file drawer"
+            />
+          </div>
+          <div class="row">
+            <img
+              style="--r: 0.5617; object-position: 50% 22%"
+              src="images/web/4.webp"
+              alt="The doll standing on a desk holding an envelope"
+            />
+            <img
+              style="--r: 0.575; object-position: 50% 8%"
+              src="images/web/3.webp"
+              alt="The doll standing on a wooden table near a drink"
+            />
+            <img
+              style="--r: 0.75"
+              src="images/web/7.webp"
+              alt="The doll standing under a desk behind a recycling bin"
+            />
+            <img
+              style="--r: 0.75"
+              src="images/web/6.webp"
+              alt="The doll sitting inside a cabinet beside a fan"
+            />
+          </div>
+          <div class="row">
+            <img
+              style="--r: 0.75"
+              src="images/web/9.webp"
+              alt="The doll lying face down on top of the kitchen cabinets"
+            />
+            <img
+              class="wide"
+              style="--r: 1.78"
+              src="images/web/2.webp"
+              alt="The doll hanging from an office ceiling"
+            />
+          </div>
+        </div>
+      </section>
+
+      <section id="testimonials">
+        <h2>Testimonials</h2>
+        <figure>
+          <img src="images/avatars/1.jpg" alt="" />
+          <blockquote>I was horrified.</blockquote>
+        </figure>
+        <figure>
+          <img src="images/avatars/2.jpg" alt="" />
+          <blockquote>The doll just appeared in my office one day.</blockquote>
+        </figure>
+        <figure>
+          <img src="images/avatars/3.jpg" alt="" />
+          <blockquote>The doll is super creepy.</blockquote>
+        </figure>
+        <figure>
+          <img src="images/avatars/4.jpg" alt="" />
+          <blockquote>
+            If this Doll got out it could imitate every living thing on Earth.
+            Nothing could stop it!
+          </blockquote>
+        </figure>
+        <figure>
+          <img src="images/avatars/5.jpg" alt="" />
+          <blockquote>One, two, doll is coming for you...</blockquote>
+        </figure>
+      </section>
+
+      <section id="credit">
+        <div>
+          <h2>Shout-out to</h2>
+          <p class="name">the original creator of the creepy doll - Abe</p>
+        </div>
+        <img src="images/web/doll.webp" alt="" />
+      </section>
+    </main>
+
+    <img id="cursor" src="images/web/doll.webp" alt="" />
+
+    <script>
+      {
+        const $ = (id) => document.getElementById(id);
+
+        // Menu
+        const menu = (open) => {
+          $("menu").classList.toggle("on", open);
+          $(open ? "close" : "open").focus({ preventScroll: true });
+        };
+        $("open").onclick = () => menu(true);
+        $("close").onclick = () => menu(false);
+        document
+          .querySelectorAll("#menu a")
+          .forEach((a) =>
+            a.addEventListener("click", () => $("menu").classList.remove("on")),
+          );
+        addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && $("menu").classList.contains("on"))
+            menu(false);
+        });
+
+        // The button shows another photo: file number and which part to keep in frame (there is no photo 5)
+        const photos = [
+          [0, "50% 60%"],
+          [1, "50% 70%"],
+          [2, "50% 30%"],
+          [3, "50% 10%"],
+          [4, "50% 24%"],
+          [6, "50% 72%"],
+          [7, "50% 36%"],
+        ];
+        let photo = photos[0];
+        $("random").onclick = () => {
+          const rest = photos.filter((p) => p !== photo);
+          photo = rest[Math.floor(Math.random() * rest.length)];
+          $("d").src = `images/web/${photo[0]}.webp`;
+          $("d").style.objectPosition = photo[1];
+        };
+
+        // Floor plan. Corner points are in the upright plan's units (841 x 2021).
+        // '' is a space with no number, '-' is another tenant.
+        const W = 841,
+          H = 2021;
+        const rooms = [
+          ["-", "8,8 421,8 421,729 268,730 267,621 9,622"],
+          ["-", "595,666 833,664 830,1212 612,1213 613,730 595,730"],
+          ["201", "421,11 833,7 834,339 423,342"],
+          ["203", "715,341 832,340 833,508 716,508"],
+          ["202", "670,510 832,509 833,662 671,663"],
+          ["200", "501,551 595,550 596,664 501,664"],
+          ["204", "322,786 537,784 538,928 323,930"],
+          ["205", "393,929 537,928 538,1176 394,1177"],
+          ["206", "10,1174 168,1173 168,1280 11,1281"],
+          ["207", "9,1281 167,1280 168,1379 10,1380"],
+          ["208", "8,1380 166,1379 167,1516 9,1517"],
+          ["209", "7,1517 166,1516 167,1637 7,1638"],
+          ["210", "6,1638 166,1637 167,1801 8,1801"],
+          ["211", "7,1801 166,1801 167,2012 8,2013"],
+          ["212", "166,1847 286,1847 287,2012 167,2012"],
+          ["213", "286,1848 429,1847 430,2011 287,2012"],
+          ["214", "429,1847 558,1846 559,2011 430,2012"],
+          ["215", "558,1846 688,1846 688,2012 559,2012"],
+          ["216", "687,1801 832,1800 833,2011 688,2012"],
+          ["217", "688,1608 831,1607 832,1800 689,1801"],
+          ["218", "655,1324 831,1323 832,1607 656,1608"],
+          ["219", "234,1267 368,1266 369,1451 235,1452"],
+          ["220", "233,1453 368,1452 369,1560 234,1560"],
+          ["221", "233,1561 368,1561 368,1668 234,1669"],
+          ["222", "233,1670 368,1669 369,1785 233,1785"],
+          ["223", "368,1669 542,1668 543,1784 369,1785"],
+          ["224", "369,1561 541,1560 542,1667 369,1668"],
+          ["225", "368,1444 541,1443 541,1559 369,1560"],
+          ["226", "369,1266 472,1266 473,1442 370,1443"],
+          ["", "501,664 596,664 596,729 502,730"],
+          ["", "8,930 266,928 267,1054 9,1056"],
+          ["", "9,1056 267,1054 268,1171 10,1173"],
+          ["", "9,849 84,849 84,930 9,930"],
+          ["", "84,849 202,848 202,929 84,930"],
+          ["", "202,848 266,847 266,928 202,929"],
+          ["", "595,510 670,510 671,663 596,664"],
+          ["", "501,510 595,509 595,550 501,551"],
+          ["", "9,623 267,621 268,729 10,731"],
+          ["", "537,1269 830,1267 830,1323 537,1325"],
+          ["", "537,1156 612,1156 613,1269 538,1269"],
+        ].map(([no, pts]) => ({
+          no,
+          pts: pts.split(" ").map((p) => p.split(",").map(Number)),
+        }));
+
+        const nudge = { 200: 8, 203: 10 }; // keeps these numbers clear of the doors
+
+        const plan = $("plan"),
+          NS = "http://www.w3.org/2000/svg";
+        const make = (tag, attrs) => {
+          const el = document.createElementNS(NS, tag);
+          for (const k in attrs) el.setAttribute(k, attrs[k]);
+          return el;
+        };
+        const tall = matchMedia("(max-aspect-ratio: 1/1)");
+        const stamps = []; // {x, y, h, tilt}: centre and height, in the upright plan's units
+        let flat;
+
+        // The plan lies on its side on wide screens and stands upright on tall ones
+        const turn = ([x, y]) => (flat ? [y, W - x] : [x, y]);
+        const inside = ([x, y], pts) => {
+          let hit = false;
+          for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+            const [a, b] = pts[i],
+              [c, d] = pts[j];
+            if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a)
+              hit = !hit;
+          }
+          return hit;
+        };
+        const roomAt = (s) => rooms.find((r) => inside([s.x, s.y], r.pts));
+
+        const press = (s) => {
+          const [x, y] = turn([s.x, s.y]),
+            w = (s.h * 382) / 702;
+          const g = make("g", { transform: `rotate(${s.tilt} ${x} ${y})` });
+          g.append(
+            make("image", {
+              class: "stamp",
+              href: "images/web/doll.webp",
+              x: x - w / 2,
+              y: y - s.h / 2,
+              width: w,
+              height: s.h,
+            }),
+          );
+          $("stamps").append(g);
+        };
+        const stamp = (x, y, h) => {
+          const s = { x, y, h, tilt: Math.random() * 16 - 8 };
+          stamps.push(s);
+          press(s);
+          const room = roomAt(s);
+          if (room && room.no !== "-") {
+            // the lights flicker where she lands
+            room.shape.classList.remove("out");
+            void room.shape.getBoundingClientRect();
+            room.shape.classList.add("out");
+          }
+          $("clear").hidden = false;
+        };
+
+        const draw = () => {
+          flat = !tall.matches;
+          plan.setAttribute(
+            "viewBox",
+            flat ? `0 0 ${H} ${W}` : `0 0 ${W} ${H}`,
+          );
+          plan.replaceChildren();
+          for (const r of rooms)
+            plan.append(
+              (r.shape = make("polygon", {
+                points: r.pts.map(turn).join(" "),
+                class: r.no === "-" ? "grey" : "",
+              })),
+            );
+          plan.append(
+            make("image", {
+              href: "images/web/walls.webp",
+              width: W,
+              height: H,
+              transform: flat ? `matrix(0 -1 1 0 0 ${W})` : "",
+            }),
+          );
+          for (const r of rooms)
+            if (+r.no) {
+              const mid = (i) =>
+                r.pts.reduce((sum, p) => sum + p[i], 0) / r.pts.length;
+              const [x, y] = turn([mid(0) + (nudge[r.no] || 0), mid(1)]);
+              const label = make("text", { x, y, "font-size": flat ? 40 : 46 });
+              label.textContent = r.no;
+              plan.append(label);
+            }
+          plan.append(make("g", { id: "stamps" }));
+          stamps.forEach(press);
+        };
+
+        // The doll replaces the mouse pointer on the whole page
+        const cursor = $("cursor"),
+          DOLL = 60;
+        const mouse = (on) =>
+          document.documentElement.classList.toggle("doll-cursor", on);
+        addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return mouse(false);
+          cursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+          mouse(true);
+        });
+        document.documentElement.addEventListener("mouseleave", () =>
+          mouse(false),
+        );
+
+        // A click stamps her exactly where she is; a tap stamps her under the finger
+        $("where").addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          const held =
+            document.documentElement.classList.contains("doll-cursor");
+          const m = plan.getScreenCTM(),
+            h = held ? DOLL : 46;
+          const p = new DOMPoint(
+            e.clientX + (held ? 0.5 : 0),
+            e.clientY + (held ? DOLL / 2 - 3 : 0),
+          ).matrixTransform(m.inverse());
+          const [w, t] = flat ? [H, W] : [W, H];
+          if (p.x < 0 || p.y < 0 || p.x > w || p.y > t) return;
+          if (flat) stamp(W - p.y, p.x, h / m.a);
+          else stamp(p.x, p.y, h / m.a);
+        });
+        // Clicking should not draw the keyboard focus outline around the plan
+        plan.addEventListener("mousedown", (e) => e.preventDefault());
+        // Keyboard: Enter or Space stamps a random room
+        plan.addEventListener("keydown", (e) => {
+          if (e.key !== "Enter" && e.key !== " ") return;
+          e.preventDefault();
+          const numbered = rooms.filter((r) => +r.no),
+            r = numbered[Math.floor(Math.random() * numbered.length)];
+          stamp(
+            (r.pts[0][0] + r.pts[2][0]) / 2,
+            (r.pts[0][1] + r.pts[2][1]) / 2,
+            50 / plan.getScreenCTM().a,
+          );
+        });
+        $("clear").onclick = () => {
+          stamps.length = 0;
+          $("stamps").replaceChildren();
+          $("clear").hidden = true;
+        };
+        tall.addEventListener("change", draw);
+        draw();
+      }
+    </script>
+  </body>
+</html>

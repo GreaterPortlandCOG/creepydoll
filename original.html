@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Creepy Doll</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="w3.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Montserrat">
+<link rel="stylesheet" href="assets/css/all.css">
+<style>
+body, h1, h2, h3, h4, h5, h6 {font-family: "Montserrat", sans-serif}
+.w3-row-padding img {margin-bottom: 12px}
+.bgimg {
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-image: url('images/dolls/0.jpg');
+  min-height: 100%;
+}
+</style>
+</head>
+<body>
+
+<!-- Left image panel (large screens only) -->
+<div class="w3-sidebar w3-hide-medium w3-hide-small" style="width:40%">
+  <div class="bgimg"></div>
+</div>
+
+<!-- Menu (hidden until the menu icon is clicked) -->
+<nav class="w3-sidebar w3-black w3-animate-right w3-xxlarge" style="display:none;width:60%;padding-top:150px;right:0;z-index:2" id="mySidebar">
+  <button onclick="closeNav()" class="w3-button w3-black w3-xxxlarge w3-display-topright" style="padding:0 12px" aria-label="Close menu">
+    <i class="fa fa-remove"></i>
+  </button>
+  <div class="w3-bar-block w3-center">
+    <a href="#" class="w3-bar-item w3-button w3-text-grey w3-hover-black" onclick="closeNav()">Home</a>
+    <a href="#about" class="w3-bar-item w3-button w3-text-grey w3-hover-black" onclick="closeNav()">About</a>
+    <a href="#Sightings" class="w3-bar-item w3-button w3-text-grey w3-hover-black" onclick="closeNav()">Sightings</a>
+  </div>
+</nav>
+
+<!-- Page content -->
+<div class="w3-main w3-padding-large" style="margin-left:40%">
+
+  <button class="w3-button w3-top w3-white w3-xxlarge w3-text-grey w3-hover-text-black" style="width:auto;right:0" onclick="openNav()" aria-label="Open menu"><i class="fa fa-bars"></i></button>
+
+  <!-- Header -->
+  <header class="w3-container w3-center" style="padding:60px 16px" id="home">
+    <img id="d" src="images/dolls/1.jpg" alt="Creepy Doll" style="max-width:100%;max-height:600px">
+    <h1 class="w3-jumbo"><b>The Doll</b></h1>
+    <p></p>
+    <button onclick="randomDoll()" class="w3-button w3-light-grey w3-padding-large w3-margin-top">Creepy Doll</button>
+  </header>
+
+  <!-- About -->
+  <div class="w3-content w3-justify w3-text-grey w3-padding-32" id="about">
+    <h2>About</h2>
+    <hr class="w3-opacity">
+    <p>The doll haunts us.</p>
+
+    <!-- Sightings -->
+    <div class="w3-padding-32 w3-content" id="Sightings">
+      <h2 class="w3-text-grey">Sightings</h2>
+      <hr class="w3-opacity">
+      <div class="w3-row-padding" style="margin:0 -16px">
+        <div class="w3-half">
+          <img src="images/dolls/1.jpg" alt="Doll sighting" style="width:100%">
+          <img src="images/dolls/7.jpg" alt="Doll sighting" style="width:100%">
+          <img src="images/dolls/3.jpg" alt="Doll sighting" style="width:100%">
+        </div>
+        <div class="w3-half">
+          <img src="images/dolls/4.jpg" alt="Doll sighting" style="width:100%">
+          <img src="images/dolls/2.jpg" alt="Doll sighting" style="width:100%">
+          <img src="images/dolls/6.jpg" alt="Doll sighting" style="width:100%">
+        </div>
+      </div>
+    </div>
+
+    <!-- Testimonials -->
+    <h3 class="w3-padding-24">Testimonials</h3>
+
+    <img src="images/avatars/1.jpg" alt="Avatar" class="w3-left w3-circle w3-margin-right" style="height:100px">
+    <p><span class="w3-large w3-text-black w3-margin-right"></span></p>
+    <p>I was horrified.</p><br>
+
+    <img src="images/avatars/2.jpg" alt="Avatar" class="w3-left w3-circle w3-margin-right" style="height:100px">
+    <p><span class="w3-large w3-text-black w3-margin-right"></span></p>
+    <p>The doll just appeared in my office one day.</p><br>
+
+    <img src="images/avatars/3.jpg" alt="Avatar" class="w3-left w3-circle w3-margin-right" style="height:100px">
+    <p><span class="w3-large w3-text-black w3-margin-right"></span></p>
+    <p>The doll is super creepy.</p><br>
+
+    <img src="images/avatars/4.jpg" alt="Avatar" class="w3-left w3-circle w3-margin-right" style="height:100px">
+    <p><span class="w3-large w3-text-black w3-margin-right"></span></p>
+    <p>If this Doll got out it could imitate every living thing on Earth. Nothing could stop it!</p><br>
+
+    <img src="images/avatars/5.jpg" alt="Avatar" class="w3-left w3-circle w3-margin-right" style="height:100px">
+    <p><span class="w3-large w3-text-black w3-margin-right"></span></p>
+    <p>One, two, doll is coming for you...</p><br>
+  </div>
+
+  <!-- Footer -->
+  <footer class="w3-container w3-padding-64 w3-light-grey w3-center w3-opacity w3-xlarge" style="margin:-24px">
+    <a href="mailto:info@creepydoll.org" aria-label="Email"><i class="fa fa-envelope w3-hover-opacity"></i></a>
+    <p class="w3-medium">Powered by <a href="https://www.creepydoll.org" target="_blank" class="w3-hover-text-green">Creepy Doll</a></p>
+  </footer>
+
+</div>
+
+<script>
+// There is no 5.jpg: it was missing from the original site too.
+var dolls = [1, 2, 3, 4, 6, 7];
+
+function randomDoll() {
+  var n = dolls[Math.floor(Math.random() * dolls.length)];
+  document.getElementById("d").src = "images/dolls/" + n + ".jpg";
+}
+
+function openNav() {
+  document.getElementById("mySidebar").style.display = "block";
+}
+
+function closeNav() {
+  document.getElementById("mySidebar").style.display = "none";
+}
+
+randomDoll();
+</script>
+
+</body>
+</html>
